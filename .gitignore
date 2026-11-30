@@ -16,6 +16,10 @@ frontend/.env.*
 frontend/node_modules/
 backend/vendor/
 
+# Uploaded files
+backend/storage/*
+!backend/storage/.gitkeep
+
 # Log files
 *.log
 

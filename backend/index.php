@@ -7,10 +7,17 @@ $router = require __DIR__ . '/bootstrap/index.php';
 $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
 $requestPath = parse_url($requestUri, PHP_URL_PATH);
 
-$basePath = rtrim(
-    str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')),
-    '/'
+$basePath = str_replace(
+    '\\',
+    '/',
+    dirname($_SERVER['SCRIPT_NAME'] ?? '/')
 );
+
+$basePath = rtrim($basePath, '/');
+
+if (str_ends_with($basePath, '/index.php')) {
+    $basePath = substr($basePath, 0, -10);
+}
 
 if (
     $basePath !== ''
