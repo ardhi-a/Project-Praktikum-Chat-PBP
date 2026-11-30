@@ -1,16 +1,16 @@
-# 💬 Chat App — Pemrograman Berbasis Platform
+# 💬 Chatly — Aplikasi Chat Berbasis Web
 
 Aplikasi komunikasi berbasis web yang dikembangkan sebagai bagian dari pemenuhan tugas mata kuliah **Pemrograman Berbasis Platform (PBP)**.
 
-Chat App dirancang untuk menyediakan layanan komunikasi antar pengguna melalui sistem pesan online dengan frontend berbasis teknologi web native dan backend menggunakan PHP Native.
+Chatly dirancang untuk menyediakan layanan komunikasi antar pengguna melalui sistem pesan online dengan frontend menggunakan teknologi web native dan backend menggunakan PHP Native.
 
 ---
 
 ## 📌 Tentang Project
 
-Chat App merupakan aplikasi pesan sederhana yang memungkinkan pengguna untuk membuat akun, melakukan autentikasi, mengelola kontak, serta berkomunikasi dengan pengguna lain.
+Chatly merupakan aplikasi pesan sederhana yang dikembangkan untuk memungkinkan pengguna membuat akun, melakukan autentikasi, serta berkomunikasi dengan pengguna lain.
 
-Project ini dikembangkan dengan menerapkan konsep pemrograman berbasis platform, komunikasi client-server, REST API, pengelolaan database, dan autentikasi pengguna.
+Project ini menerapkan konsep pemrograman berbasis platform, komunikasi client-server, REST API, pengelolaan database, dan autentikasi pengguna menggunakan JSON Web Token (JWT).
 
 ## 🛠️ Teknologi yang Digunakan
 
@@ -23,13 +23,16 @@ Project ini dikembangkan dengan menerapkan konsep pemrograman berbasis platform,
 | MariaDB | Penyimpanan dan pengelolaan data |
 | JSON | Format pertukaran data |
 | JWT | Autentikasi dan verifikasi pengguna |
-| Apache | Web server melalui XAMPP |
+| Apache | Web server melalui Laragon |
 | Postman | Pengujian endpoint API |
-| Git & GitHub | Version control dan kolaborasi kode |
+| Git & GitHub | Version control dan pengelolaan kode |
+
+---
 
 ## ✨ Fitur dan Progress Pengembangan
 
 ### Backend
+
 - [x] Koneksi database MariaDB.
 - [x] Registrasi pengguna.
 - [x] Validasi nomor telepon.
@@ -39,20 +42,27 @@ Project ini dikembangkan dengan menerapkan konsep pemrograman berbasis platform,
 - [x] Generate JSON Web Token (JWT).
 - [x] Verifikasi JWT.
 - [x] Endpoint pengecekan identitas pengguna (`GET /api/me`).
+- [x] Upload gambar melalui endpoint backend.
+- [x] Pengiriman pesan antar pengguna.
+- [x] Pengambilan riwayat percakapan.
 - [ ] Proteksi seluruh endpoint yang membutuhkan autentikasi.
 - [ ] CRUD kontak.
-- [ ] Pengiriman dan penerimaan pesan.
 - [ ] Penghapusan akun.
-- [ ] Upload dan validasi foto profil.
+- [ ] Validasi dan pengelolaan seluruh kebutuhan foto profil.
 
 ### Frontend
-- [ ] Halaman registrasi.
-- [ ] Halaman login.
-- [ ] Halaman utama aplikasi chat.
-- [ ] Pengelolaan kontak.
-- [ ] Antarmuka percakapan.
 
-*Checklist akan diperbarui seiring perkembangan project.*
+- [x] Halaman utama aplikasi chat.
+- [x] Halaman registrasi.
+- [x] Halaman login.
+- [x] Tampilan antarmuka percakapan.
+- [x] Formulir pengiriman pesan.
+- [ ] Pengelolaan kontak yang terintegrasi dengan backend.
+- [ ] Integrasi penuh tampilan percakapan dengan data backend.
+
+*Checklist akan diperbarui seiring perkembangan project dan hasil pengujian.*
+
+---
 
 ## 📁 Struktur Project
 
@@ -62,7 +72,8 @@ Chat-App-PHP-HTML-Javascript/
 ├── backend/
 │   ├── Controllers/
 │   │   ├── AuthController.php
-│   │   └── UserController.php
+│   │   ├── UserController.php
+│   │   └── ChatController.php
 │   │
 │   ├── bootstrap/
 │   │   ├── index.php
@@ -81,19 +92,36 @@ Chat-App-PHP-HTML-Javascript/
 │   ├── routes/
 │   │   └── api.php
 │   │
+│   ├── storage/
+│   │
 │   ├── .env.example
 │   ├── .htaccess
 │   └── index.php
 │
 ├── frontend/
+│   ├── css/
+│   │   └── style.css
+│   │
+│   ├── js/
+│   │   ├── script.js
+│   │   ├── login.js
+│   │   └── register.js
+│   │
+│   ├── index.html
+│   ├── login.html
+│   └── register.html
 │
 ├── .gitignore
 └── README.md
 ```
 
+---
+
 ## ⚙️ Instalasi dan Konfigurasi
 
 ### 1. Clone Repository
+
+Buka terminal dan jalankan:
 
 ```bash
 git clone https://github.com/ardhi-a/Project-Praktikum-Chat-PBP.git
@@ -101,24 +129,44 @@ git clone https://github.com/ardhi-a/Project-Praktikum-Chat-PBP.git
 
 ### 2. Pindahkan Project
 
-Letakkan folder project di dalam direktori `htdocs` XAMPP.
+Letakkan folder hasil clone di direktori `www` Laragon.
+
+Contoh lokasi:
+
+```text
+C:\laragon\www\Chat-App-PHP-HTML-Javascript
+```
 
 ### 3. Buat Database
 
-Buat database MariaDB dengan nama:
+Jalankan Laragon, kemudian aktifkan Apache dan MySQL/MariaDB.
+
+Buat database dengan nama:
 
 ```sql
 CREATE DATABASE `chat-app`;
 ```
 
-Pastikan struktur tabel database sudah disiapkan sesuai kebutuhan aplikasi.
+Pastikan tabel database sudah disiapkan sesuai struktur yang digunakan aplikasi.
 
 ### 4. Konfigurasi Environment
 
-Salin file `backend/.env.example` menjadi `backend/.env`, kemudian sesuaikan konfigurasi database dan JWT Secret.
+Salin file:
+
+```text
+backend/.env.example
+```
+
+menjadi:
+
+```text
+backend/.env
+```
+
+Kemudian sesuaikan konfigurasi database dan JWT Secret:
 
 ```env
-DB_HOST=localhost
+DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=chat-app
 DB_USER=root
@@ -128,36 +176,110 @@ JWT_SECRET=your_own_random_secret
 JWT_EXPIRE=3600
 ```
 
-**Catatan:** Gunakan secret acak milik sendiri. Jangan mengunggah file `.env` ke repository publik.
+**Catatan:**
+- Sesuaikan konfigurasi dengan lingkungan database masing-masing.
+- Gunakan JWT Secret acak milik sendiri.
+- Jangan mengunggah file `.env` ke repository publik.
+- File `.env.example` digunakan sebagai contoh konfigurasi tanpa menyimpan informasi rahasia.
 
-### 5. Jalankan XAMPP
+### 5. Jalankan Laragon
 
-Aktifkan Apache dan MySQL melalui XAMPP Control Panel.
+Aktifkan Apache dan MySQL/MariaDB melalui Laragon.
+
+Pastikan versi PHP yang digunakan adalah PHP 8.4 atau versi yang sesuai dengan ketentuan praktikum.
 
 ### 6. Akses Aplikasi
 
-Frontend:
+Halaman login:
 
 ```text
-http://localhost/Project-Praktikum-PBP/Chat-App-PHP-HTML-Javascript/frontend/
+http://localhost/Chat-App-PHP-HTML-Javascript/frontend/login.html
+```
+
+Halaman registrasi:
+
+```text
+http://localhost/Chat-App-PHP-HTML-Javascript/frontend/register.html
+```
+
+Halaman utama:
+
+```text
+http://localhost/Chat-App-PHP-HTML-Javascript/frontend/index.html
 ```
 
 Backend Health Check:
 
 ```text
-http://localhost/Project-Praktikum-PBP/Chat-App-PHP-HTML-Javascript/backend/api/health
+http://localhost/Chat-App-PHP-HTML-Javascript/backend/api/health
 ```
+
+---
 
 ## 🧪 Pengujian API
 
-Pengujian endpoint backend dilakukan menggunakan Postman.
+Pengujian endpoint backend dilakukan menggunakan Postman dengan format pertukaran data JSON dan autentikasi Bearer Token untuk endpoint yang memerlukannya.
 
 | Method | Endpoint | Keterangan |
 |---|---|---|
+| GET | `/api/health` | Pemeriksaan API dan koneksi database |
 | POST | `/api/users` | Registrasi pengguna |
 | POST | `/api/login` | Login pengguna |
 | GET | `/api/me` | Verifikasi JWT dan identitas pengguna |
-| GET | `/api/health` | Pemeriksaan API dan database |
+| POST | `/api/chat/send` | Mengirim pesan |
+| GET | `/api/chat/messages` | Mengambil riwayat pesan |
+| POST | `/api/chat/image` | Upload gambar |
+
+### Contoh Pengujian Pengiriman Pesan
+
+Endpoint:
+
+```text
+POST /api/chat/send
+```
+
+Contoh request body:
+
+```json
+{
+  "receiver_id": "ID_PENERIMA",
+  "message": "Halo, ini pesan pengujian Chatly!"
+}
+```
+
+### Contoh Pengujian Riwayat Pesan
+
+Endpoint:
+
+```text
+GET /api/chat/messages?user_id=ID_PENERIMA
+```
+
+Pengujian dilakukan untuk memastikan pesan yang dikirim dapat disimpan dan riwayat percakapan dapat diambil kembali dari database.
+
+---
+
+## 📋 Persyaratan dan Dokumentasi Project
+
+Project ini dikembangkan dengan memperhatikan ketentuan praktikum, antara lain:
+
+- Pemisahan folder frontend dan backend.
+- Penggunaan HTML, CSS, dan JavaScript native.
+- Penggunaan PHP Native tanpa framework backend.
+- Penggunaan komunikasi client-server melalui HTTP.
+- Penggunaan JSON sebagai format pertukaran data.
+- Pengelolaan database relasional.
+- Penerapan autentikasi menggunakan JWT.
+- Pengelolaan kode menggunakan Git dan GitHub.
+
+Dokumentasi tambahan yang disiapkan:
+
+- `backup.sql` — cadangan struktur dan data database.
+- Catatan aktivitas dan estimasi durasi pengerjaan.
+- Dokumentasi penggunaan Generative AI, termasuk persentase penggunaan dan contoh prompt yang digunakan.
+- Dokumentasi keputusan arsitektur sesuai kebutuhan praktikum.
+
+---
 
 ## 🎯 Tujuan Pengembangan
 
@@ -170,6 +292,8 @@ Project ini bertujuan untuk menerapkan konsep-konsep berikut:
 - Autentikasi dan otorisasi menggunakan JWT.
 - Pengelolaan data pengguna, kontak, dan pesan.
 - Penerapan praktik pengembangan perangkat lunak menggunakan Git.
+
+---
 
 ## 👩‍💻 Pengembang
 
