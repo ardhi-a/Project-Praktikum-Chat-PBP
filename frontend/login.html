@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Chatly</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <div class="auth-header">
+                <h1>Chatly</h1>
+                <p>Chat without limits</p>
+            </div>
+
+            <div class="auth-title">
+                <h2>Selamat Datang!</h2>
+                <p>Masuk ke akun Chatly kamu.</p>
+            </div>
+
+            <form id="loginForm">
+
+                <div class="auth-form-group">
+                    <label for="loginPhone">Nomor telepon</label>
+                    <input
+                        type="tel"
+                        id="loginPhone"
+                        name="phone"
+                        placeholder="Masukkan nomor telepon"
+                        required
+                    >
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="loginPassword">Password</label>
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        name="password"
+                        placeholder="Masukkan password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Masuk
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Belum punya akun?
+                <a href="register.html">Daftar sekarang</a>
+            </p>
+
+        </section>
+
+    </main>
+    <script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar - Chatly</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="auth-container">
+        <section class="auth-card">
+            <div class="auth-header">
+                <h1>Chatly</h1>
+                <p>Buat akun dan mulai terhubung!</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="auth-form-group">
+                    <label for="registerName">Nama lengkap</label>
+                    <input
+                        type="text"
+                        id="registerName"
+                        name="name"
+                        placeholder="Masukkan nama lengkap"
+                        required
+                    >
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="registerPhone">Nomor telepon</label>
+                    <input
+                        type="tel"
+                        id="registerPhone"
+                        name="phone"
+                        placeholder="Contoh: 081234567890"
+                        required
+                    >
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="registerPassword">Password</label>
+                    <input
+                        type="password"
+                        id="registerPassword"
+                        name="password"
+                        placeholder="Minimal 8 karakter"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="confirmPassword">Konfirmasi password</label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Ulangi password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="registerPicture">Foto profil</label>
+                    <input
+                        type="file"
+                        id="registerPicture"
+                        name="profile_picture"
+                        accept="image/jpeg,image/png,image/gif"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Daftar
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                Sudah punya akun?
+                <a href="login.html">Masuk sekarang</a>
+            </p>
+        </section>
+    </main>
+    <script src="js/register.js"></script>
+</body>
+</html>
