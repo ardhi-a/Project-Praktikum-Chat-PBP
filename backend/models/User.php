@@ -51,5 +51,24 @@ class User
         return $user ?: null;
     }
 
+    public static function findById(string $id): ?array
+    {
+        $db = DB::getInstance();
+
+        $statement = $db->prepare(
+            'SELECT id, name, phone, profile_picture
+             FROM users
+             WHERE id = :id
+             LIMIT 1'
+        );
+
+        $statement->execute([
+            ':id' => $id,
+        ]);
+
+        $user = $statement->fetch(\PDO::FETCH_ASSOC);
+
+        return $user ?: null;
+    }
     
 }
