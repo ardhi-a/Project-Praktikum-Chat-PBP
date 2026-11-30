@@ -160,13 +160,30 @@
 
             <!-- Form Kirim Pesan -->
             <form class="message-form" id="messageForm">
+
+                <!-- Input Gambar (disembunyikan) -->
+                <input
+                    type="file"
+                    id="imageInput"
+                    accept="image/jpeg, image/png, image/gif"
+                    hidden
+                >
+
+                <!-- Tombol Upload Gambar -->
+                <button type="button" id="uploadImageButton" title="Kirim gambar">
+                    <span>+</span>
+                </button>
+
+                <!-- Input Pesan -->
                 <input
                     type="text"
                     id="messageInput"
                     placeholder="Ketik pesan..."
                 >
-            
+
+                <!-- Tombol Kirim -->
                 <button type="submit">Kirim</button>
+
             </form>
 
         </main>

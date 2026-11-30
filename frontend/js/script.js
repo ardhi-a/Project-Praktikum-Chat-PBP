@@ -13,6 +13,84 @@ const daftarPesan = document.getElementById("messageContainer");
 let kontakAktif = null;
 const formulirPesan = document.getElementById("messageForm");
 const inputPesan = document.getElementById("messageInput");
+const inputGambar = document.getElementById("imageInput");
+const tombolUploadGambar = document.getElementById("uploadImageButton");
+// ===== Fungsi Upload Gambar =====
+tombolUploadGambar.addEventListener("click", function () {
+    if (!kontakAktif) {
+        alert("Silakan pilih kontak terlebih dahulu!");
+        return;
+    }
+
+    inputGambar.click();
+});
+// Ketika pengguna memilih gambar
+
+inputGambar.addEventListener("change", function () {
+    const file = inputGambar.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    // Memeriksa jenis gambar
+    if (!["image/jpeg", "image/png", "image/gif"].includes(file.type)) {
+        alert("Format gambar harus JPG, PNG, atau GIF!");
+        inputGambar.value = "";
+        return;
+    }
+
+    // Membatasi ukuran gambar maksimal 1 MB
+    if (file.size > 1024 * 1024) {
+        alert("Ukuran gambar maksimal 1 MB!");
+        inputGambar.value = "";
+        return;
+    }
+
+    // Mengubah gambar menjadi Base64
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+        const urlGambar = event.target.result;
+
+        const pesanBaru = {
+            pengirim: "me",
+            pesan: "",
+            gambar: urlGambar,
+            waktu: new Date().toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit"
+            })
+        };
+
+        if (!dataPercakapan[kontakAktif]) {
+            dataPercakapan[kontakAktif] = [];
+        }
+
+        dataPercakapan[kontakAktif].push(pesanBaru);
+
+        try {
+            // Simpan percakapan ke localStorage
+            simpanPercakapan();
+
+            // Tampilkan pesan gambar
+            tampilkanPesan(kontakAktif);
+
+        } catch (error) {
+            dataPercakapan[kontakAktif].pop();
+
+            alert("Penyimpanan gambar gagal. Ruang penyimpanan browser mungkin penuh.");
+
+            console.error(error);
+        }
+    };
+
+    reader.readAsDataURL(file);
+
+    inputGambar.value = "";
+});
+
+
 const inputPencarian = document.getElementById("searchContact");
 
 // Elemen Tambah Kontak
@@ -181,15 +259,25 @@ function tampilkanPesan(nama) {
         const bubble = document.createElement("div");
         bubble.classList.add("message-bubble", item.pengirim);
 
-        // Isi pesan
-        const isiPesan = document.createElement("p");
-        isiPesan.textContent = item.pesan;
+        // Jika pesan berisi teks
+        if (item.pesan) {
+            const isiPesan = document.createElement("p");
+            isiPesan.textContent = item.pesan;
+            bubble.appendChild(isiPesan);
+        }
 
-        // Waktu pesan
+        // Jika pesan berisi gambar
+        if (item.gambar) {
+            const gambar = document.createElement("img");
+            gambar.src = item.gambar;
+            gambar.alt = "Gambar yang dikirim";
+            gambar.classList.add("chat-image");
+            bubble.appendChild(gambar);
+        }
+
         const waktuPesan = document.createElement("span");
         waktuPesan.textContent = item.waktu;
 
-        bubble.appendChild(isiPesan);
         bubble.appendChild(waktuPesan);
 
         // Tombol hapus pesan milik sendiri

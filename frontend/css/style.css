@@ -432,6 +432,18 @@ body {
     gap: 7px;
 }
 
+/* Gambar di dalam pesan chat */
+.chat-image {
+    display: block;
+    max-width: 250px;
+    max-height: 250px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-bottom: 5px;
+}
+
 /* Pesan dari Kontak */
 
 .message-bubble.them {
@@ -687,4 +699,128 @@ body {
 .edit-contact:hover {
     background-color: #dbeafe;
     color: #2563eb;
+}
+
+
+/* ==============================
+   LOGIN & REGISTER PAGE
+============================== */
+
+.auth-page {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #eaf3ff, #d5e7ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-card {
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.auth-header h1 {
+    color: #2878d0;
+    font-size: 32px;
+    margin: 0;
+}
+
+.auth-header p {
+    color: #888888;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.auth-title {
+    margin-bottom: 25px;
+}
+
+.auth-title h2 {
+    color: #222222;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.auth-title p {
+    color: #777777;
+    font-size: 14px;
+    margin: 0;
+}
+
+.auth-form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.auth-form-group label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #333333;
+    margin-bottom: 8px;
+}
+
+.auth-form-group input {
+    padding: 13px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.auth-form-group input:focus {
+    border-color: #2878d0;
+}
+
+.auth-button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2878d0;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.auth-button:hover {
+    background-color: #1d60ad;
+}
+
+.auth-switch {
+    text-align: center;
+    font-size: 14px;
+    color: #777777;
+    margin-top: 25px;
+}
+
+.auth-switch a {
+    color: #2878d0;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
 }
