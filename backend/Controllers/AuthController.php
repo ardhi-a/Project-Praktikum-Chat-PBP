@@ -8,8 +8,7 @@ use Models\User;
 use Lib\JWTAuth;
 use function Lib\responseJson;
 
-class AuthController
-{
+class AuthController {
     public static function login(): void
     {
         // Membaca data JSON dari request
@@ -20,6 +19,7 @@ class AuthController
                 statusCode: 500,
                 message: 'Unable to read request body'
             );
+            return;
         }
 
         $data = json_decode($input, true);
@@ -29,6 +29,7 @@ class AuthController
                 statusCode: 400,
                 message: 'Request body must be valid JSON'
             );
+            return;
         }
 
         // Mengambil nomor telepon dan password
@@ -44,6 +45,7 @@ class AuthController
                 statusCode: 422,
                 message: 'Phone and password are required'
             );
+            return;
         }
 
         // Mencari pengguna berdasarkan nomor telepon
@@ -57,6 +59,7 @@ class AuthController
                 statusCode: 401,
                 message: 'Invalid phone number or password'
             );
+            return;
         }
 
         $token = JWTAuth::generate($user['id']);
@@ -76,4 +79,5 @@ class AuthController
             message: 'Login successful'
         );
     }
+
 }

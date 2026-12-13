@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Controllers\UserController;
 use Controllers\AuthController;
 use Controllers\ChatController;
+use Controllers\AccountController;
+use Controllers\ContactsController;
 use Lib\Router;
 use function Lib\responseJson;
 use Lib\DB;
@@ -39,4 +41,12 @@ return static function (Router $router): void {
     $router->post('/api/login', [AuthController::class, 'login']);
     $router->post('/api/chat/send', [ChatController::class, 'sendMessage']);
     $router->get('/api/chat/messages', [ChatController::class, 'getMessages']);
+
+    // Contacts CRUD
+    $router->get('/api/contacts', [ContactsController::class, 'index']);
+    $router->post('/api/contacts', [ContactsController::class, 'store']);
+    $router->put('/api/contacts', [ContactsController::class, 'update']);
+    $router->delete('/api/contacts', [ContactsController::class, 'destroy']);
+
+    $router->delete('/api/account', [AccountController::class, 'destroy']);
 };

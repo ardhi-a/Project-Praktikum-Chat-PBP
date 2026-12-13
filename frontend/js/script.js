@@ -15,6 +15,7 @@ const formulirPesan = document.getElementById("messageForm");
 const inputPesan = document.getElementById("messageInput");
 const inputGambar = document.getElementById("imageInput");
 const tombolUploadGambar = document.getElementById("uploadImageButton");
+
 // ===== Fungsi Upload Gambar =====
 tombolUploadGambar.addEventListener("click", function () {
     if (!kontakAktif) {
@@ -24,72 +25,73 @@ tombolUploadGambar.addEventListener("click", function () {
 
     inputGambar.click();
 });
-// Ketika pengguna memilih gambar
 
-inputGambar.addEventListener("change", function () {
+// Mengirim gambar ke backend
+inputGambar.addEventListener("change", async function () {
     const file = inputGambar.files[0];
 
-    if (!file) {
-        return;
-    }
+    if (!file) return;
 
-    // Memeriksa jenis gambar
     if (!["image/jpeg", "image/png", "image/gif"].includes(file.type)) {
         alert("Format gambar harus JPG, PNG, atau GIF!");
         inputGambar.value = "";
         return;
     }
 
-    // Membatasi ukuran gambar maksimal 1 MB
     if (file.size > 1024 * 1024) {
         alert("Ukuran gambar maksimal 1 MB!");
         inputGambar.value = "";
         return;
     }
 
-    // Mengubah gambar menjadi Base64
-    const reader = new FileReader();
+    try {
+        // Upload gambar ke backend
+        const formData = new FormData();
+        formData.append("image", file);
 
-    reader.onload = function (event) {
-        const urlGambar = event.target.result;
+        const token = localStorage.getItem("token");
 
-        const pesanBaru = {
-            pengirim: "me",
-            pesan: "",
-            gambar: urlGambar,
-            waktu: new Date().toLocaleTimeString("id-ID", {
-                hour: "2-digit",
-                minute: "2-digit"
+        const uploadResponse = await fetch(
+            `${API_BASE_URL}/api/chat/image`,
+            {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                body: formData
+            }
+        );
+
+        const uploadResult = await uploadResponse.json();
+
+        if (!uploadResponse.ok) {
+            throw new Error(uploadResult.message || "Gagal mengunggah gambar");
+        }
+
+        const imageUrl = uploadResult.data.image;
+
+        // Simpan pesan gambar ke database
+        await apiRequest("/api/chat/send", {
+            method: "POST",
+            body: JSON.stringify({
+                receiver_id: kontakAktif,
+                message: "",
+                image: imageUrl
             })
-        };
+        });
 
-        if (!dataPercakapan[kontakAktif]) {
-            dataPercakapan[kontakAktif] = [];
-        }
+        // Tampilkan ulang percakapan
+        await tampilkanPesan(kontakAktif);
 
-        dataPercakapan[kontakAktif].push(pesanBaru);
+        alert("Gambar berhasil dikirim!");
 
-        try {
-            // Simpan percakapan ke localStorage
-            simpanPercakapan();
-
-            // Tampilkan pesan gambar
-            tampilkanPesan(kontakAktif);
-
-        } catch (error) {
-            dataPercakapan[kontakAktif].pop();
-
-            alert("Penyimpanan gambar gagal. Ruang penyimpanan browser mungkin penuh.");
-
-            console.error(error);
-        }
-    };
-
-    reader.readAsDataURL(file);
+    } catch (error) {
+        console.error(error);
+        alert("Gagal mengirim gambar: " + error.message);
+    }
 
     inputGambar.value = "";
 });
-
 
 const inputPencarian = document.getElementById("searchContact");
 
@@ -100,14 +102,31 @@ const formulirKontak = document.getElementById("contactForm");
 const tombolBatalKontak = document.getElementById("cancelContact");
 const inputNamaKontak = document.getElementById("contactName");
 const inputNomorKontak = document.getElementById("contactPhone");
-// Mengambil data kontak yang tersimpan
-let dataKontak = JSON.parse(
-    localStorage.getItem("chatlyKontak")
-) || [];
-// Mengambil data kontak yang sudah dihapus
-let kontakDihapus = JSON.parse(
-    localStorage.getItem("chatlyKontakDihapus")
-) || [];
+
+const API_BASE_URL = "http://127.0.0.1/Chat-App-PHP-HTML-Javascript/backend";
+const token = localStorage.getItem("token");
+
+let dataKontak = [];
+let kontakDihapus = [];
+
+async function apiRequest(endpoint, options = {}) {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+            ...options.headers
+        }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Permintaan ke server gagal.");
+    }
+
+    return result;
+}
 
 // =================================
 // 2. DATA CONTOH PERCAKAPAN
@@ -196,9 +215,12 @@ function updatePreviewKontak(nama) {
 
 // Membuat elemen kontak baru
 
-function buatKontak(nama, nomor) {
+function buatKontak(nama, nomor, contactUserId, contactId) {
     const kontakBaru = document.createElement("div");
     kontakBaru.classList.add("contact-item");
+
+    kontakBaru.dataset.contactId = contactId;
+    kontakBaru.dataset.userId = contactUserId;
 
     const inisial = nama.charAt(0).toUpperCase();
 
@@ -209,28 +231,52 @@ function buatKontak(nama, nomor) {
 
         <div class="contact-info">
             <div class="contact-top">
-                <h3>${nama}</h3>
+                <h3></h3>
                 <span class="contact-time">Baru</span>
             </div>
-
             <p>Belum ada pesan</p>
-            <small>${nomor}</small>
+            <small></small>
         </div>
 
-        <button class="edit-contact" type="button">
-            Edit
-        </button>
-
-        <button class="delete-contact" type="button">
-            Hapus
-        </button>
+        <button class="edit-contact" type="button">Edit</button>
+        <button class="delete-contact" type="button">Hapus</button>
     `;
+
+    kontakBaru.querySelector("h3").textContent = nama;
+    kontakBaru.querySelector("small").textContent = nomor;
 
     daftarKontak.appendChild(kontakBaru);
 
     return kontakBaru;
 }
 
+async function muatKontakDariAPI() {
+    try {
+        const result = await apiRequest("/api/contacts");
+
+        dataKontak = result.data || [];
+
+        // Hapus kontak contoh dari HTML
+        daftarKontak.innerHTML = "";
+
+        dataKontak.forEach(item => {
+            const kontakBaru = buatKontak(
+                item.contact_name,
+                item.phone,
+                item.contact_user_id,
+                item.id
+            );
+
+            kontakBaru.addEventListener("click", function () {
+                pilihKontak(kontakBaru);
+            });
+        });
+
+    } catch (error) {
+        console.error(error);
+        alert("Gagal mengambil daftar kontak: " + error.message);
+    }
+}
 
 // Menyimpan riwayat percakapan
 function simpanPercakapan() {
@@ -243,97 +289,95 @@ function simpanPercakapan() {
 // =================================
 // 3. MENAMPILKAN RIWAYAT PESAN
 // =================================
-function tampilkanPesan(nama) {
+async function tampilkanPesan(contactUserId) {
+    daftarPesan.innerHTML = "Memuat pesan...";
 
-    const pesan = dataPercakapan[nama] || [];
+    try {
+        const result = await apiRequest(
+            `/api/chat/messages?user_id=${encodeURIComponent(contactUserId)}`
+        );
 
-    daftarPesan.innerHTML = "";
+        const pesan = result.data || [];
 
-    if (pesan.length === 0) {
-        daftarPesan.textContent = "Belum ada pesan.";
-        return;
+        daftarPesan.innerHTML = "";
+
+        if (pesan.length === 0) {
+            daftarPesan.textContent = "Belum ada pesan.";
+            return;
+        }
+
+        const currentUser = JSON.parse(
+            localStorage.getItem("currentUser")
+        );
+
+        pesan.forEach(item => {
+            const bubble = document.createElement("div");
+
+            const pengirim = item.user_id === currentUser.id
+                ? "me"
+                : "them";
+
+            bubble.classList.add("message-bubble", pengirim);
+
+            // Menampilkan pesan teks
+            if (item.message) {
+                const isiPesan = document.createElement("p");
+                isiPesan.textContent = item.message;
+                bubble.appendChild(isiPesan);
+            }
+
+            // Menampilkan gambar
+            if (item.image) {
+                const gambar = document.createElement("img");
+
+                gambar.src = `${API_BASE_URL}${item.image}`;
+                gambar.alt = "Gambar pesan";
+                gambar.loading = "lazy";
+                gambar.style.maxWidth = "200px";
+                gambar.style.maxHeight = "200px";
+                gambar.style.borderRadius = "10px";
+                gambar.style.display = "block";
+
+                bubble.appendChild(gambar);
+            }
+
+            const waktuPesan = document.createElement("span");
+
+            waktuPesan.textContent = new Date(
+                item.created_at
+            ).toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+            bubble.appendChild(waktuPesan);
+            daftarPesan.appendChild(bubble);
+        });
+
+        daftarPesan.scrollTop = daftarPesan.scrollHeight;
+
+    } catch (error) {
+        console.error(error);
+        daftarPesan.textContent = "Gagal memuat pesan.";
     }
-
-    pesan.forEach((item, index) => {
-
-        const bubble = document.createElement("div");
-        bubble.classList.add("message-bubble", item.pengirim);
-
-        // Jika pesan berisi teks
-        if (item.pesan) {
-            const isiPesan = document.createElement("p");
-            isiPesan.textContent = item.pesan;
-            bubble.appendChild(isiPesan);
-        }
-
-        // Jika pesan berisi gambar
-        if (item.gambar) {
-            const gambar = document.createElement("img");
-            gambar.src = item.gambar;
-            gambar.alt = "Gambar yang dikirim";
-            gambar.classList.add("chat-image");
-            bubble.appendChild(gambar);
-        }
-
-        const waktuPesan = document.createElement("span");
-        waktuPesan.textContent = item.waktu;
-
-        bubble.appendChild(waktuPesan);
-
-        // Tombol hapus pesan milik sendiri
-        if (item.pengirim === "me") {
-            const tombolEdit = document.createElement("button");
-            tombolEdit.type = "button";
-            tombolEdit.textContent = "Edit";
-            tombolEdit.classList.add("edit-message");
-        
-            tombolEdit.addEventListener("click", function() {
-                const pesanBaru = prompt("Edit pesan:", item.pesan);
-        
-                if (pesanBaru !== null && pesanBaru.trim() !== "") {
-                    dataPercakapan[nama][index].pesan = pesanBaru.trim();
-                    simpanPercakapan();
-                    updatePreviewKontak(nama);
-                    tampilkanPesan(nama);
-                }
-
-            });
-        
-            bubble.appendChild(tombolEdit);
-        
-            const tombolHapus = document.createElement("button");
-            tombolHapus.type = "button";
-            tombolHapus.textContent = "Hapus";
-            tombolHapus.classList.add("delete-message");
-        
-            tombolHapus.addEventListener("click", function() {
-                const konfirmasi = confirm("Yakin ingin menghapus pesan ini?");
-        
-                if (konfirmasi) {
-                    dataPercakapan[nama].splice(index, 1);
-                    simpanPercakapan();
-                    updatePreviewKontak(nama);
-                    tampilkanPesan(nama);
-                }
-            });
-        
-            bubble.appendChild(tombolHapus);
-        }
-
-        daftarPesan.appendChild(bubble);
-
-    });
-
 }
 
 // =================================
 // 4. MEMILIH KONTAK
 // =================================
-
 function pilihKontak(kontak) {
-
     const nama = kontak.querySelector("h3").textContent;
-    kontakAktif = nama;
+
+    // Mengambil ID akun tujuan dari data kontak
+    const contactUserId = kontak.dataset.userId;
+
+    if (!contactUserId) {
+        alert("ID pengguna kontak tidak ditemukan.");
+        return;
+    }
+
+    kontakAktif = contactUserId;
+
     const avatar = kontak.querySelector(".contact-avatar");
     const inisial = avatar.textContent.trim();
     const warnaAvatar = avatar.className;
@@ -346,22 +390,22 @@ function pilihKontak(kontak) {
 
     headerChat.innerHTML = `
         <div class="selected-contact">
-
             <div class="${warnaAvatar}">
                 ${inisial}
             </div>
 
             <div class="selected-info">
-                <h3>${nama}</h3>
+                <h3></h3>
                 <p>Chat tersedia</p>
             </div>
-
         </div>
     `;
 
-    tampilkanPesan(nama);
-}
+    headerChat.querySelector("h3").textContent = nama;
 
+    // Mengambil riwayat pesan berdasarkan ID pengguna
+    tampilkanPesan(contactUserId);
+}
 
 // =================================
 // 5. EVENT KLIK KONTAK
@@ -379,74 +423,62 @@ ambilDaftarKontak().forEach(kontak => {
 // =================================
 // 6. FUNGSI KIRIM PESAN
 // =================================
-
-formulirPesan.addEventListener("submit", function(event) {
-    // Mencegah halaman melakukan reload
+formulirPesan.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    // Mengambil isi pesan
     const isiPesan = inputPesan.value.trim();
 
-    // Memastikan kontak sudah dipilih
     if (!kontakAktif) {
         alert("Silakan pilih kontak terlebih dahulu!");
         return;
     }
 
-    // Memastikan pesan tidak kosong
     if (isiPesan === "") {
         return;
     }
 
-    // Membuat data pesan baru
-    const pesanBaru = {
-        pengirim: "me",
-        pesan: isiPesan,
-        waktu: new Date().toLocaleTimeString("id-ID", {
-            hour: "2-digit",
-            minute: "2-digit"
-        })
-    };
+    try {
+        // Mengirim pesan ke database melalui API
+        await apiRequest("/api/chat/send", {
+            method: "POST",
+            body: JSON.stringify({
+                receiver_id: kontakAktif,
+                message: isiPesan
+            })
+        });
 
-    // Menambahkan pesan ke percakapan aktif
-    if (!dataPercakapan[kontakAktif]) {
-        dataPercakapan[kontakAktif] = [];
+        // Mengambil ulang riwayat pesan dari database
+        await tampilkanPesan(kontakAktif);
+
+        // Memperbarui preview pesan terakhir
+        const kontakTerpilih = Array.from(ambilDaftarKontak()).find(item => {
+            return item.dataset.userId === kontakAktif;
+        });
+
+        if (kontakTerpilih) {
+            const previewPesan = kontakTerpilih.querySelector(".contact-info p");
+            const waktuTerakhir = kontakTerpilih.querySelector(".contact-time");
+
+            if (previewPesan) {
+                previewPesan.textContent = isiPesan;
+            }
+
+            if (waktuTerakhir) {
+                waktuTerakhir.textContent = new Date().toLocaleTimeString(
+                    "id-ID",
+                    { hour: "2-digit", minute: "2-digit" }
+                );
+            }
+        }
+
+        inputPesan.value = "";
+        daftarPesan.scrollTop = daftarPesan.scrollHeight;
+        inputPesan.focus();
+
+    } catch (error) {
+        console.error(error);
+        alert("Pesan gagal dikirim: " + error.message);
     }
-
-    dataPercakapan[kontakAktif].push(pesanBaru);
-    // Menyimpan percakapan terbaru
-    simpanPercakapan();
-
-    // Memperbarui preview pesan pada daftar kontak
-    const kontakTerpilih = Array.from(ambilDaftarKontak()).find(item => {
-        return item.querySelector("h3").textContent.trim() === kontakAktif;
-    });
-
-    if (kontakTerpilih) {
-
-        // Mengubah preview pesan terakhir
-        const previewPesan = kontakTerpilih.querySelector(".contact-info p");
-        previewPesan.textContent = isiPesan;
-
-        // Mengubah waktu pesan terakhir
-        const waktuTerakhir = kontakTerpilih.querySelector(".contact-time");
-        waktuTerakhir.textContent = pesanBaru.waktu;
-
-    }
-
-
-    // Menampilkan ulang percakapan
-    tampilkanPesan(kontakAktif);
-
-    // Mengosongkan input
-    inputPesan.value = "";
-
-    // Mengarahkan scroll ke pesan terbaru
-    daftarPesan.scrollTop = daftarPesan.scrollHeight;
-
-    // Mengembalikan fokus ke input
-    inputPesan.focus();
-
 });
 
 
@@ -517,139 +549,106 @@ tombolBatalKontak.addEventListener("click", function() {
 });
 
 // Menyimpan kontak baru
-formulirKontak.addEventListener("submit", function(event) {
+
+formulirKontak.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const nama = inputNamaKontak.value.trim();
     const nomor = inputNomorKontak.value.trim();
-    if (/\d/.test(nama)) {
-        alert("Nama kontak tidak boleh mengandung angka!");
-        return;
-    }
-    if (!/^\+?[0-9]{10,15}$/.test(nomor)) {
-        alert("Nomor telepon harus terdiri dari 10-15 angka!");
-        return;
-    }
 
-    const nomorSudahAda = dataKontak.some(kontak => kontak.nomor === nomor);
-    if (nomorSudahAda) {
-        alert("Nomor telepon tersebut sudah terdaftar!");
-        return;
-    }
-
+    // Validasi nama dan nomor
     if (nama === "" || nomor === "") {
         alert("Nama dan nomor telepon wajib diisi!");
         return;
     }
 
-    const kontakBaru = buatKontak(nama, nomor);
-    dataKontak.push({
-        nama: nama,
-        nomor: nomor
-    });
-    
-    localStorage.setItem("chatlyKontak", JSON.stringify(dataKontak));
+    if (/\d/.test(nama)) {
+        alert("Nama kontak tidak boleh mengandung angka!");
+        return;
+    }
 
-    kontakBaru.addEventListener("click", function() {
-        pilihKontak(kontakBaru);
-    });
+    if (!/^\+?[0-9]{10,15}$/.test(nomor)) {
+        alert("Nomor telepon harus terdiri dari 10-15 angka!");
+        return;
+    }
 
-    modalKontak.style.display = "none";
-    formulirKontak.reset();
+    try {
+        // Menyimpan kontak ke database
+        await apiRequest("/api/contacts", {
+            method: "POST",
+            body: JSON.stringify({
+                contact_name: nama,
+                phone: nomor
+            })
+        });
 
-    alert("Kontak berhasil ditambahkan!");
+        // Memuat ulang daftar kontak dari database
+        await muatKontakDariAPI();
+
+        modalKontak.style.display = "none";
+        formulirKontak.reset();
+
+        alert("Kontak berhasil ditambahkan!");
+
+    } catch (error) {
+        console.error(error);
+        alert("Gagal menambahkan kontak: " + error.message);
+    }
 });
 
-daftarKontak.addEventListener("click", function(event) {
-    // Memeriksa apakah tombol Edit diklik
-    if (event.target.classList.contains("edit-contact")) {
-        const kontak = event.target.closest(".contact-item");
+daftarKontak.addEventListener("click", async function(event) {
+    const tombolEdit = event.target.closest(".edit-contact");
+    const tombolHapus = event.target.closest(".delete-contact");
 
+    // =================================
+    // EDIT KONTAK
+    // =================================
+    if (tombolEdit) {
+        const kontak = tombolEdit.closest(".contact-item");
+        const contactId = kontak.dataset.contactId;
         const namaLama = kontak.querySelector("h3").textContent.trim();
-        const nomorLama = kontak.querySelector("small")?.textContent.trim() || "";
-
-        const namaBaru = prompt("Masukkan nama kontak baru:", namaLama);
+        const namaBaru = prompt(
+            "Masukkan nama kontak baru:",
+            namaLama
+        );
 
         if (namaBaru === null || namaBaru.trim() === "") {
             return;
         }
 
-        const nomorBaru = prompt("Masukkan nomor telepon baru:", nomorLama);
-
-        if (nomorBaru === null || nomorBaru.trim() === "") {
+        if (/\d/.test(namaBaru.trim())) {
+            alert("Nama kontak tidak boleh mengandung angka!");
             return;
         }
-        
-    // Validasi nama baru
-    if (/\d/.test(namaBaru.trim())) {
-        alert("Nama kontak tidak boleh mengandung angka!");
+
+        try {
+            await apiRequest("/api/contacts", {
+                method: "PUT",
+                body: JSON.stringify({
+                    contact_id: contactId,
+                    contact_name: namaBaru.trim()
+                })
+            });
+
+            await muatKontakDariAPI();
+
+            alert("Kontak berhasil diperbarui!");
+
+        } catch (error) {
+            console.error(error);
+            alert("Gagal mengubah kontak: " + error.message);
+        }
+
         return;
     }
 
-    // Validasi nomor telepon baru
-    if (!/^\+?[0-9]{10,15}$/.test(nomorBaru.trim())) {
-        alert("Nomor telepon harus terdiri dari 10-15 angka!");
-        return;
-    }
-
-    // Memeriksa nomor duplikat
-    const nomorDuplikat = dataKontak.some(item =>
-        item.nomor === nomorBaru.trim() &&
-        item.nomor !== nomorLama
-    );
-
-    if (nomorDuplikat) {
-        alert("Nomor telepon tersebut sudah digunakan!");
-        return;
-    }
-
-    // Memperbarui data kontak
-    const kontakData = dataKontak.find(item => item.nomor === nomorLama);
-
-    if (kontakData) {
-        kontakData.nama = namaBaru.trim();
-        kontakData.nomor = nomorBaru.trim();
-    }
-
-    // Memperbarui nama dan nomor pada tampilan
-    kontak.querySelector("h3").textContent = namaBaru.trim();
-    kontak.querySelector("small").textContent = nomorBaru.trim();
-
-    // Memperbarui inisial avatar
-    kontak.querySelector(".contact-avatar").textContent =
-        namaBaru.trim().charAt(0).toUpperCase();
-
-    // Memindahkan riwayat percakapan ke nama baru
-    if (dataPercakapan[namaLama]) {
-        dataPercakapan[namaBaru.trim()] = dataPercakapan[namaLama];
-        delete dataPercakapan[namaLama];
-    }
-
-    // Menyimpan perubahan ke localStorage
-    localStorage.setItem("chatlyKontak", JSON.stringify(dataKontak));
-    simpanPercakapan();
-
-    // Memperbarui chat jika kontak sedang aktif
-    if (kontakAktif === namaLama) {
-        kontakAktif = namaBaru.trim();
-        pilihKontak(kontak);
-    }
-
-    updatePreviewKontak(namaBaru.trim());
-
-    alert("Kontak berhasil diperbarui!");
-
-    }
-
-    if (event.target.classList.contains("delete-contact")) {
-        const kontak = event.target.closest(".contact-item");
+    // =================================
+    // HAPUS KONTAK
+    // =================================
+    if (tombolHapus) {
+        const kontak = tombolHapus.closest(".contact-item");
+        const contactId = kontak.dataset.contactId;
         const nama = kontak.querySelector("h3").textContent.trim();
-
-        const elemenNomor = kontak.querySelector("small");
-
-        const nomor = elemenNomor
-            ? elemenNomor.textContent.trim()
-            : null;
 
         const konfirmasi = confirm(
             `Apakah kamu yakin ingin menghapus kontak ${nama}?`
@@ -659,39 +658,30 @@ daftarKontak.addEventListener("click", function(event) {
             return;
         }
 
-        // Menghapus kontak dari daftar kontak tambahan
-        if (nomor) {
-            dataKontak = dataKontak.filter(item => item.nomor !== nomor);
+        try {
+            await apiRequest("/api/contacts", {
+                method: "DELETE",
+                body: JSON.stringify({
+                    contact_id: contactId
+                })
+            });
+
+            if (kontak.dataset.userId === kontakAktif) {
+                kontakAktif = null;
+                headerChat.innerHTML = "";
+                daftarPesan.innerHTML = "";
+            }
+
+            await muatKontakDariAPI();
+
+            alert("Kontak berhasil dihapus!");
+
+        } catch (error) {
+            console.error(error);
+            alert("Gagal menghapus kontak: " + error.message);
         }
-
-        // Menyimpan kontak yang dihapus agar tidak muncul lagi
-        kontakDihapus.push(nama);
-
-        localStorage.setItem(
-            "chatlyKontak",
-            JSON.stringify(dataKontak)
-        );
-
-        localStorage.setItem(
-            "chatlyKontakDihapus",
-            JSON.stringify(kontakDihapus)
-        );
-
-        // Menghapus riwayat percakapan kontak
-        delete dataPercakapan[nama];
-
-        // Memperbarui penyimpanan percakapan
-        simpanPercakapan();
-
-        // Mengosongkan tampilan chat jika kontak sedang aktif
-        if (kontakAktif === nama) {
-            kontakAktif = null;
-            headerChat.innerHTML = "";
-            daftarPesan.innerHTML = "";
-        }
-
-        kontak.remove();
-
-        alert("Kontak berhasil dihapus!");
     }
 });
+
+// Memuat kontak dari database ketika halaman dibuka
+muatKontakDariAPI();

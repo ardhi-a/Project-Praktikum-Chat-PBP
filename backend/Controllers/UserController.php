@@ -14,12 +14,14 @@ class UserController
         $input = file_get_contents('php://input');
         if ($input === false) {
             responseJson(statusCode: 500, message: 'Unable to read request body');
+            return;
         }
 
         $data = json_decode($input, true);
 
         if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
             responseJson(statusCode: 400, message: 'Request body must be a valid JSON object');
+            return;
         }
 
         $name = $data['name'] ?? null;
@@ -39,11 +41,21 @@ class UserController
             );
         }
 
+        // Memastikan nama tidak mengandung angka
+        if (preg_match('/[0-9]/', trim($name))) {
+            responseJson(
+                statusCode: 422,
+                message: 'Name must not contain numbers'
+            );
+            return;
+        }
+
         if (!preg_match('/^\+?[0-9]{10,15}$/', trim($phone))) {
             responseJson(
                 statusCode: 422,
                 message: 'Phone number must contain 10-15 digits'
             );
+            return;
         }
         
         $id = '';
