@@ -266,7 +266,30 @@ async function muatKontakDariAPI() {
                 item.contact_user_id,
                 item.id
             );
-
+        
+            // Menampilkan pesan terakhir dari backend
+            const previewPesan = kontakBaru.querySelector(".contact-info p");
+        
+            if (item.last_message) {
+                previewPesan.textContent = item.last_message;
+            } else if (item.last_message_image) {
+                previewPesan.textContent = "📷 Gambar";
+            } else {
+                previewPesan.textContent = "Belum ada pesan";
+            }
+        
+            // Menampilkan waktu pesan terakhir
+            const waktuTerakhir = kontakBaru.querySelector(".contact-time");
+        
+            if (item.last_message_at) {
+                waktuTerakhir.textContent = new Date(
+                    item.last_message_at
+                ).toLocaleTimeString("id-ID", {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+            }
+        
             kontakBaru.addEventListener("click", function () {
                 pilihKontak(kontakBaru);
             });

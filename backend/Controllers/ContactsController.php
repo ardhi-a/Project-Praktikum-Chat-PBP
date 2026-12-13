@@ -27,7 +27,7 @@ class ContactsController
         return is_array($data) ? $data : null;
     }
 
-    // GET: Mengambil daftar kontak pengguna
+    // GET: Mengambil daftar kontak beserta pesan terakhir
     public static function index(): void
     {
         $userId = self::getUserId();
@@ -40,24 +40,146 @@ class ContactsController
         try {
             $db = DB::getInstance();
 
+            // 1. Mengambil seluruh daftar kontak
             $statement = $db->prepare(
-                'SELECT c.id, c.contact_user_id, c.contact_name,
-                        u.phone, u.profile_picture, c.created_at
-                 FROM contacts c
-                 INNER JOIN users u ON u.id = c.contact_user_id
-                 WHERE c.user_id = :user_id
-                 ORDER BY c.created_at DESC'
+                'SELECT id, contact_user_id, contact_name, created_at
+                FROM contacts
+                WHERE user_id = :user_id
+                ORDER BY created_at DESC'
             );
 
             $statement->execute([':user_id' => $userId]);
+            $contacts = $statement->fetchAll(\PDO::FETCH_ASSOC);
+
+            // Jika belum memiliki kontak
+            if (empty($contacts)) {
+                responseJson(
+                    data: [],
+                    message: 'Contacts retrieved successfully',
+                    statusCode: 200
+                );
+                return;
+            }
+
+            $contactIds = array_values(array_unique(
+                array_column($contacts, 'contact_user_id')
+            ));
+
+            $placeholders = implode(
+                ',',
+                array_fill(0, count($contactIds), '?')
+            );
+
+            // 2. Mengambil data seluruh pengguna kontak sekaligus
+            $userStatement = $db->prepare(
+                "SELECT id, phone, profile_picture
+                FROM users
+                WHERE id IN ($placeholders)"
+            );
+
+            $userStatement->execute($contactIds);
+            $users = $userStatement->fetchAll(\PDO::FETCH_ASSOC);
+
+            $userMap = [];
+
+            foreach ($users as $user) {
+                $userMap[$user['id']] = $user;
+            }
+
+            // 3. Mengambil ID pesan terakhir setiap percakapan sekaligus
+            $latestStatement = $db->prepare(
+                "SELECT
+                    CASE
+                        WHEN user_id = ? THEN user_id2
+                        ELSE user_id
+                    END AS contact_user_id,
+                    MAX(id) AS latest_message_id
+                FROM chats
+                WHERE deleted_at IS NULL
+                AND (
+                    (user_id = ? AND user_id2 IN ($placeholders))
+                    OR
+                    (user_id2 = ? AND user_id IN ($placeholders))
+                )
+                GROUP BY
+                    CASE
+                        WHEN user_id = ? THEN user_id2
+                        ELSE user_id
+                    END"
+            );
+
+            $latestStatement->execute(array_merge(
+                [$userId, $userId],
+                $contactIds,
+                [$userId],
+                $contactIds,
+                [$userId]
+            ));
+
+            $latestIds = $latestStatement->fetchAll(\PDO::FETCH_ASSOC);
+
+            // 4. Mengambil detail seluruh pesan terakhir sekaligus
+            $latestMessages = [];
+
+            if (!empty($latestIds)) {
+                $messageIds = array_column(
+                    $latestIds,
+                    'latest_message_id'
+                );
+
+                $messagePlaceholders = implode(
+                    ',',
+                    array_fill(0, count($messageIds), '?')
+                );
+
+                $messageStatement = $db->prepare(
+                    "SELECT id, user_id, user_id2, message,
+                            image, file, created_at
+                    FROM chats
+                    WHERE id IN ($messagePlaceholders)"
+                );
+
+                $messageStatement->execute($messageIds);
+                $messages = $messageStatement->fetchAll(\PDO::FETCH_ASSOC);
+
+                foreach ($messages as $message) {
+                    $contactUserId = $message['user_id'] === $userId
+                        ? $message['user_id2']
+                        : $message['user_id'];
+
+                    $latestMessages[$contactUserId] = $message;
+                }
+            }
+
+            // 5. Menggabungkan data kontak, pengguna, dan pesan terakhir
+            foreach ($contacts as &$contact) {
+                $contactUserId = $contact['contact_user_id'];
+
+                $user = $userMap[$contactUserId] ?? [];
+
+                $contact['phone'] = $user['phone'] ?? null;
+                $contact['profile_picture'] = $user['profile_picture'] ?? null;
+
+                $lastMessage = $latestMessages[$contactUserId] ?? null;
+
+                $contact['last_message'] = $lastMessage['message'] ?? null;
+                $contact['last_message_image'] = $lastMessage['image'] ?? null;
+                $contact['last_message_at'] = $lastMessage['created_at'] ?? null;
+            }
+
+            unset($contact);
 
             responseJson(
-                data: $statement->fetchAll(\PDO::FETCH_ASSOC),
+                data: $contacts,
                 message: 'Contacts retrieved successfully',
                 statusCode: 200
             );
+
         } catch (\PDOException $e) {
-            responseJson(message: 'Failed to retrieve contacts', statusCode: 500);
+            responseJson(
+                message: 'Failed to retrieve contacts',
+                statusCode: 500
+            );
         }
     }
 

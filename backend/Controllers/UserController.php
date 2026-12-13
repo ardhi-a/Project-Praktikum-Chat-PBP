@@ -39,6 +39,7 @@ class UserController
                 statusCode: 422,
                 message: 'name, phone, and profile_picture are required strings'
             );
+            return;
         }
 
         // Memastikan nama tidak mengandung angka
@@ -76,14 +77,16 @@ class UserController
                     statusCode: 409,
                     message: 'Phone number already registered'
                 );
+                return;
             }
-
+        
             error_log($e->getMessage());
-
+        
             responseJson(
                 statusCode: 500,
                 message: 'Internal server error'
             );
+            return;
         }
 
         responseJson(
