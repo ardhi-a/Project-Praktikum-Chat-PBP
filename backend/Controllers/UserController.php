@@ -87,6 +87,12 @@ class UserController
                 message: 'Internal server error'
             );
             return;
+        } catch (\RuntimeException $e) {
+            responseJson(
+                statusCode: 503,
+                message: 'Server is busy, please try again'
+            );
+            return;
         }
 
         responseJson(

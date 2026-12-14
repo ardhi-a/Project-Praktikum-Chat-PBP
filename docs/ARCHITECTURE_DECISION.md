@@ -49,8 +49,31 @@ Sistem dibangun menggunakan pemisahan frontend dan backend agar pengelolaan anta
 **Alternatif yang dipertimbangkan:**
 - Auto-increment: mudah diterapkan, tetapi ID berurutan sehingga lebih mudah ditebak.
 - Random hexadecimal: dipilih karena menghasilkan ID yang lebih sulit diprediksi.
-
 Dengan pendekatan ini, setiap pengguna memiliki identitas unik yang digunakan dalam sistem Chatly.
+
+### 3.6 Pencegahan Race Condition pada Registrasi
+**Masalah:**
+Registrasi yang dilakukan secara bersamaan berpotensi menimbulkan race condition ketika beberapa request mencoba membuat pengguna baru pada waktu yang hampir bersamaan. Sistem harus memastikan setiap pengguna memperoleh ID unik.
+**Solusi yang diterapkan:**
+Sistem menggunakan named lock MariaDB melalui `GET_LOCK('chatly_register', 5)` untuk memastikan proses pembuatan pengguna berjalan secara bergantian.
+Di dalam lock, sistem:
+1. Memulai transaksi database.
+2. Membuat ID menggunakan `bin2hex(random_bytes(16))`.
+3. Memeriksa apakah ID sudah digunakan.
+4. Mengulangi pembuatan ID apabila ditemukan ID yang sudah ada.
+5. Menyimpan pengguna ke database.
+6. Melakukan commit transaksi dan melepaskan lock melalui `RELEASE_LOCK()`.
+Apabila proses gagal, transaksi dibatalkan menggunakan rollback.
+**Hasil pengujian:**
+Pengujian dilakukan dengan mengirimkan 10 request registrasi secara bersamaan melalui PowerShell, menggunakan nomor telepon yang berbeda.
+Hasil pengujian:
+- 10 dari 10 request berhasil.
+- Seluruh request menghasilkan HTTP Status 201.
+- Seluruh pengguna memperoleh ID berbeda.
+- Jumlah ID unik yang diperoleh adalah 10.
+- Tidak ditemukan ID duplikat.
+**Kesimpulan:**
+Penggunaan named lock, transaksi database, dan pemeriksaan ID membantu mencegah benturan ID ketika beberapa registrasi berlangsung secara bersamaan.
 
 ## 4. Struktur Proyek
 
@@ -63,9 +86,9 @@ Struktur utama proyek Chatly terdiri dari dua bagian, yaitu frontend dan backend
   - `models/` — menyimpan komponen model.
   - `routes/` — mendefinisikan endpoint API.
   - `storage/` — menyimpan file yang digunakan aplikasi.
-  - `docs/` — menyimpan dokumentasi keputusan arsitektur.
   - `.env` — konfigurasi lingkungan aplikasi.
   - `index.php` — entry point backend.
+- `docs/` — menyimpan dokumentasi proyek, termasuk keputusan arsitektur.
 - `frontend/` — menangani tampilan dan interaksi pengguna.
   - `assets/images/` — menyimpan aset gambar.
   - `css/` — menyimpan stylesheet.

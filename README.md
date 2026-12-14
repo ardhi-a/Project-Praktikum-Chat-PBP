@@ -1,66 +1,71 @@
 # 💬 Chatly — Aplikasi Chat Berbasis Web
 
-Aplikasi komunikasi berbasis web yang dikembangkan sebagai bagian dari pemenuhan tugas mata kuliah **Pemrograman Berbasis Platform (PBP)**.
+Aplikasi pesan sederhana (*simple messaging application*) yang dikembangkan untuk **Praktikum Pemrograman Berbasis Platform (PBP)** — CPK 2 (Frontend HTML CSS JS) dan CPK 3 (Backend PHP).
 
-Chatly dirancang untuk menyediakan layanan komunikasi antar pengguna melalui sistem pesan online dengan frontend menggunakan teknologi web native dan backend menggunakan PHP Native.
+Pengguna dapat mendaftar, login, mengelola kontak, serta mengirim dan menerima pesan teks maupun gambar. Frontend dibangun dengan **HTML, CSS, dan JavaScript murni**, sedangkan backend dengan **PHP native** (tanpa framework) dan **MariaDB**.
 
 ---
 
-## 📌 Tentang Project
+## 📑 Daftar Isi
 
-Chatly merupakan aplikasi pesan sederhana yang dikembangkan untuk memungkinkan pengguna membuat akun, melakukan autentikasi, serta berkomunikasi dengan pengguna lain.
+1. [Teknologi](#-teknologi)
+2. [Status Fitur](#-status-fitur)
+3. [Struktur Project](#-struktur-project)
+4. [Cara Menjalankan](#-cara-menjalankan)
+5. [Dokumentasi API](#-dokumentasi-api)
+6. [Validasi dan HTTP Status Code](#-validasi-dan-http-status-code)
+7. [Dokumentasi Tambahan](#-dokumentasi-tambahan)
+8. [Kepatuhan terhadap Ketentuan Praktikum](#-kepatuhan-terhadap-ketentuan-praktikum)
+9. [Pengembang](#-pengembang)
 
-Project ini menerapkan konsep pemrograman berbasis platform, komunikasi client-server, REST API, pengelolaan database, dan autentikasi pengguna menggunakan JSON Web Token (JWT).
+---
 
-## 🛠️ Teknologi yang Digunakan
+## 🛠️ Teknologi
 
 | Teknologi | Kegunaan |
 |---|---|
-| HTML5 | Struktur halaman web |
-| CSS3 | Tampilan dan desain antarmuka |
-| JavaScript Native | Interaksi dan komunikasi dengan API |
-| PHP Native | Pengembangan backend dan REST API |
-| MariaDB | Penyimpanan dan pengelolaan data |
-| JSON | Format pertukaran data |
-| JWT | Autentikasi dan verifikasi pengguna |
-| Apache | Web server melalui Laragon |
-| Postman | Pengujian endpoint API |
-| Git & GitHub | Version control dan pengelolaan kode |
+| HTML5, CSS3 (murni) | Struktur dan tampilan antarmuka |
+| JavaScript native | Interaksi UI dan komunikasi dengan API (`fetch`) |
+| PHP native (8.4 – 8.5) | Backend dan REST API |
+| MariaDB 10+ | Penyimpanan data |
+| JWT (`firebase/php-jwt`) | Autentikasi pengguna |
+| Apache (Laragon) | Web server |
+| Postman / RapidAPI | Pengujian endpoint |
+| Git & GitHub | Version control |
+
+> Satu-satunya pustaka pihak ketiga adalah `php-jwt`, yang memang diizinkan oleh ketentuan praktikum. Tidak ada Bootstrap, Tailwind, React, Laravel, atau pustaka lain.
 
 ---
 
-## ✨ Fitur dan Progress Pengembangan
+## ✨ Status Fitur
 
 ### Backend
 
-- [x] Koneksi database MariaDB.
-- [x] Registrasi pengguna.
-- [x] Validasi nomor telepon.
-- [x] Pencegahan nomor telepon duplikat.
-- [x] Password hashing menggunakan `password_hash()`.
-- [x] Login pengguna.
-- [x] Generate JSON Web Token (JWT).
-- [x] Verifikasi JWT.
-- [x] Endpoint pengecekan identitas pengguna (`GET /api/me`).
-- [x] Upload gambar melalui endpoint backend.
-- [x] Pengiriman pesan antar pengguna.
-- [x] Pengambilan riwayat percakapan.
-- [ ] Proteksi seluruh endpoint yang membutuhkan autentikasi.
-- [ ] CRUD kontak.
-- [ ] Penghapusan akun.
-- [ ] Validasi dan pengelolaan seluruh kebutuhan foto profil.
+- [x] Koneksi database MariaDB (PDO).
+- [x] Registrasi pengguna dengan **ID unik hasil generasi** (`bin2hex(random_bytes(16))`).
+- [x] Password hashing (`password_hash()`).
+- [x] Login dan JWT (generate, verifikasi, dan proteksi endpoint).
+- [x] CRUD kontak (tambah, lihat, ubah, hapus) per akun pengguna.
+- [x] Verifikasi nomor telepon kontak ke database saat kontak ditambah atau diubah.
+- [x] Pengiriman pesan antar-pengguna dan pengambilan riwayat percakapan (teks dan gambar).
+- [x] Upload gambar dengan validasi MIME type (JPG, PNG, GIF) dan ukuran maksimal 1 MB.
+- [x] Penghapusan akun (beserta pesan dan kontak terkait, dalam satu transaksi).
+- [x] Validasi nomor telepon (angka saja) dan nama (tanpa angka) di sisi server.
+- [x] HTTP status code semantik (200, 201, 400, 401, 404, 409, 413, 422, 500).
+- [x] **Eager loading** pada daftar kontak dan pesan terakhir (query batch `IN (...)`, bukan JOIN).
+- [ ] Pencegahan *race condition* pada registrasi bersamaan (locking / validasi atomik).
 
 ### Frontend
 
-- [x] Halaman utama aplikasi chat.
-- [x] Halaman registrasi.
-- [x] Halaman login.
-- [x] Tampilan antarmuka percakapan.
-- [x] Formulir pengiriman pesan.
-- [ ] Pengelolaan kontak yang terintegrasi dengan backend.
-- [ ] Integrasi penuh tampilan percakapan dengan data backend.
-
-*Checklist akan diperbarui seiring perkembangan project dan hasil pengujian.*
+- [x] Halaman registrasi (dengan upload foto profil), login, dan halaman utama chat.
+- [x] Daftar kontak, pencarian kontak, dan tampilan percakapan.
+- [x] Tambah, ubah, dan hapus kontak yang terhubung ke backend.
+- [x] Kirim pesan teks dan gambar.
+- [x] Validasi formulir di sisi klien (nomor telepon, nama, tipe dan ukuran gambar).
+- [x] **Lazy loading** pada gambar di dalam pesan (`loading="lazy"`).
+- [ ] Tombol hapus akun di antarmuka (endpoint backend sudah tersedia).
+- [ ] Progressive Web App (PWA).
+- [ ] Firebase Remote Notification.
 
 ---
 
@@ -71,99 +76,89 @@ Chat-App-PHP-HTML-Javascript/
 │
 ├── backend/
 │   ├── Controllers/
-│   │   ├── AuthController.php
-│   │   ├── UserController.php
-│   │   └── ChatController.php
-│   │
-│   ├── bootstrap/
-│   │   ├── index.php
-│   │   ├── loadEnv.php
-│   │   └── response.php
-│   │
-│   ├── lib/
-│   │   ├── DB.php
-│   │   ├── Router.php
-│   │   ├── JWTAuth.php
-│   │   └── php-jwt/
-│   │
+│   │   ├── AccountController.php   # Hapus akun
+│   │   ├── AuthController.php      # Login
+│   │   ├── ChatController.php      # Kirim/ambil pesan, upload gambar
+│   │   ├── ContactsController.php  # CRUD kontak
+│   │   └── UserController.php      # Registrasi
+│   ├── bootstrap/                  # Env loader, autoload, helper response JSON
+│   ├── lib/                        # DB, Router, JWTAuth, php-jwt
 │   ├── models/
 │   │   └── User.php
-│   │
 │   ├── routes/
-│   │   └── api.php
-│   │
-│   ├── storage/
-│   │
+│   │   └── api.php                 # Definisi endpoint
+│   ├── storage/                    # Gambar yang diunggah (dibuat otomatis)
 │   ├── .env.example
 │   ├── .htaccess
-│   └── index.php
+│   └── index.php                   # Entry point API
 │
 ├── frontend/
-│   ├── css/
-│   │   └── style.css
-│   │
+│   ├── css/style.css
 │   ├── js/
-│   │   ├── script.js
 │   │   ├── login.js
-│   │   └── register.js
-│   │
+│   │   ├── register.js
+│   │   └── script.js
 │   ├── index.html
 │   ├── login.html
 │   └── register.html
 │
+├── docs/
+│   ├── ARCHITECTURE_DECISION.md        # Keputusan arsitektur
+│   ├── PENGERJAAN_HARIAN.md            # Catatan harian dan estimasi durasi
+│   └── TRANSPARENCY_AI_EVALUATION.md   # Persentase AI, prompt, evaluasi kode
+│
+├── backup.sql                      # Dump database
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## ⚙️ Instalasi dan Konfigurasi
+## 🚀 Cara Menjalankan
 
-### 1. Clone Repository
+### Prasyarat
 
-Buka terminal dan jalankan:
+- [Laragon](https://laragon.org/) (atau XAMPP) dengan **Apache** dan **MariaDB 10+**
+- **PHP 8.4 – 8.5** dengan ekstensi `pdo_mysql` dan `fileinfo` aktif
+- Git
+- Browser Chrome atau Firefox versi terbaru
+
+### 1. Clone repository
+
+Folder tujuan **harus bernama `Chat-App-PHP-HTML-Javascript`**, karena alamat API di frontend (`API_BASE_URL`) memakai nama folder tersebut. Dari dalam folder `www` Laragon (biasanya `C:\laragon\www`):
 
 ```bash
-git clone https://github.com/ardhi-a/Project-Praktikum-Chat-PBP.git
+cd C:\laragon\www
+git clone https://github.com/ardhi-a/Project-Praktikum-Chat-PBP.git Chat-App-PHP-HTML-Javascript
 ```
 
-### 2. Pindahkan Project
+> Jika ingin memakai nama folder lain, ubah konstanta `API_BASE_URL` di tiga file: `frontend/js/login.js`, `frontend/js/register.js`, dan `frontend/js/script.js`.
 
-Letakkan folder hasil clone di direktori `www` Laragon.
+### 2. Siapkan database
 
-Contoh lokasi:
+1. Jalankan Laragon, lalu aktifkan **Apache** dan **MariaDB**.
+2. Impor `backup.sql` (file ini sudah membuat database `chat-app` beserta tabelnya).
 
-```text
-C:\laragon\www\Chat-App-PHP-HTML-Javascript
+   Lewat terminal:
+
+   ```bash
+   mysql -u root -p < backup.sql
+   ```
+
+   Atau lewat HeidiSQL / phpMyAdmin: pilih menu *Import* / *Run SQL file* lalu pilih `backup.sql`.
+
+> **Catatan:** jika muncul error `Unknown collation: 'utf8mb4_0900_ai_ci'` di MariaDB, ganti semua `utf8mb4_0900_ai_ci` di `backup.sql` menjadi `utf8mb4_general_ci`, lalu impor ulang.
+
+### 3. Konfigurasi environment
+
+Salin `backend/.env.example` menjadi `backend/.env`:
+
+```bash
+copy backend\.env.example backend\.env      # Windows
+cp backend/.env.example backend/.env        # Linux / macOS
 ```
 
-### 3. Buat Database
-
-Jalankan Laragon, kemudian aktifkan Apache dan MySQL/MariaDB.
-
-Buat database dengan nama:
-
-```sql
-CREATE DATABASE `chat-app`;
-```
-
-Pastikan tabel database sudah disiapkan sesuai struktur yang digunakan aplikasi.
-
-### 4. Konfigurasi Environment
-
-Salin file:
-
-```text
-backend/.env.example
-```
-
-menjadi:
-
-```text
-backend/.env
-```
-
-Kemudian sesuaikan konfigurasi database dan JWT Secret:
+Sesuaikan isinya:
 
 ```env
 DB_HOST=127.0.0.1
@@ -172,126 +167,164 @@ DB_NAME=chat-app
 DB_USER=root
 DB_PASS=
 
-JWT_SECRET=your_own_random_secret
+JWT_SECRET=isi_dengan_string_acak_milik_sendiri
 JWT_EXPIRE=3600
 ```
 
-**Catatan:**
-- Sesuaikan konfigurasi dengan lingkungan database masing-masing.
-- Gunakan JWT Secret acak milik sendiri.
-- Jangan mengunggah file `.env` ke repository publik.
-- File `.env.example` digunakan sebagai contoh konfigurasi tanpa menyimpan informasi rahasia.
+- `JWT_SECRET` wajib diisi dengan string acak milik sendiri.
+- `JWT_EXPIRE` adalah masa berlaku token dalam detik.
+- File `.env` sudah masuk `.gitignore`, **jangan** diunggah ke repository.
 
-### 5. Jalankan Laragon
+### 4. Pastikan folder upload dapat ditulis
 
-Aktifkan Apache dan MySQL/MariaDB melalui Laragon.
+Gambar disimpan di `backend/storage/`. Folder ini dibuat otomatis saat upload pertama, tetapi pastikan Apache punya izin menulis di folder `backend/`.
 
-Pastikan versi PHP yang digunakan adalah PHP 8.4 atau versi yang sesuai dengan ketentuan praktikum.
+### 5. Cek backend
 
-### 6. Akses Aplikasi
-
-Halaman login:
+Buka alamat berikut. Responsnya harus `"API is running"`:
 
 ```text
-http://localhost/Chat-App-PHP-HTML-Javascript/frontend/login.html
+http://127.0.0.1/Chat-App-PHP-HTML-Javascript/backend/api/health
 ```
 
-Halaman registrasi:
+### 6. Buka aplikasi
 
-```text
-http://localhost/Chat-App-PHP-HTML-Javascript/frontend/register.html
-```
+| Halaman | Alamat |
+|---|---|
+| Registrasi | `http://127.0.0.1/Chat-App-PHP-HTML-Javascript/frontend/register.html` |
+| Login | `http://127.0.0.1/Chat-App-PHP-HTML-Javascript/frontend/login.html` |
+| Chat | `http://127.0.0.1/Chat-App-PHP-HTML-Javascript/frontend/index.html` |
 
-Halaman utama:
+### 7. Alur pemakaian
 
-```text
-http://localhost/Chat-App-PHP-HTML-Javascript/frontend/index.html
-```
+1. Buka halaman **registrasi**, daftarkan **dua akun** (nomor telepon 10–15 digit, nama tanpa angka, password minimal 8 karakter, foto profil JPG/PNG/GIF maksimal 1 MB).
+2. **Login** dengan salah satu akun.
+3. Klik **+ Tambah Kontak**, lalu masukkan nama dan nomor telepon akun kedua.
+4. Pilih kontak, lalu kirim pesan teks atau gambar.
+5. Login dengan akun kedua (di jendela/browser lain) untuk membaca dan membalas pesan.
 
-Backend Health Check:
-
-```text
-http://localhost/Chat-App-PHP-HTML-Javascript/backend/api/health
-```
+> Data pengguna di `backup.sql` hanya data uji. Kata sandinya tidak diketahui, jadi buat akun baru lewat halaman registrasi.
 
 ---
 
-## 🧪 Pengujian API
+## 📡 Dokumentasi API
 
-Pengujian endpoint backend dilakukan menggunakan Postman dengan format pertukaran data JSON dan autentikasi Bearer Token untuk endpoint yang memerlukannya.
+Semua request dan response memakai **JSON** (kecuali upload gambar yang memakai `FormData`). Endpoint bertanda 🔒 membutuhkan header `Authorization: Bearer <token>`.
 
-| Method | Endpoint | Keterangan |
-|---|---|---|
-| GET | `/api/health` | Pemeriksaan API dan koneksi database |
-| POST | `/api/users` | Registrasi pengguna |
-| POST | `/api/login` | Login pengguna |
-| GET | `/api/me` | Verifikasi JWT dan identitas pengguna |
-| POST | `/api/chat/send` | Mengirim pesan |
-| GET | `/api/chat/messages` | Mengambil riwayat pesan |
-| POST | `/api/chat/image` | Upload gambar |
-
-### Contoh Pengujian Pengiriman Pesan
-
-Endpoint:
-
-```text
-POST /api/chat/send
-```
-
-Contoh request body:
+Format response:
 
 ```json
 {
-  "receiver_id": "ID_PENERIMA",
-  "message": "Halo, ini pesan pengujian Chatly!"
+  "status": 200,
+  "message": "Pesan hasil proses",
+  "data": {}
 }
 ```
 
-### Contoh Pengujian Riwayat Pesan
+| Method | Endpoint | Auth | Keterangan |
+|---|---|---|---|
+| GET | `/api/health` | — | Cek API dan koneksi database |
+| POST | `/api/users` | — | Registrasi pengguna |
+| POST | `/api/login` | — | Login, mengembalikan token JWT |
+| GET | `/api/me` | 🔒 | Verifikasi token |
+| DELETE | `/api/account` | 🔒 | Hapus akun beserta pesan dan kontaknya |
+| GET | `/api/contacts` | 🔒 | Daftar kontak beserta pesan terakhir |
+| POST | `/api/contacts` | 🔒 | Tambah kontak berdasarkan nomor telepon |
+| PUT | `/api/contacts` | 🔒 | Ubah nama dan/atau nomor kontak |
+| DELETE | `/api/contacts` | 🔒 | Hapus kontak |
+| POST | `/api/chat/send` | 🔒 | Kirim pesan |
+| GET | `/api/chat/messages?user_id=...` | 🔒 | Ambil riwayat percakapan |
+| POST | `/api/chat/image` | — | Upload gambar (`FormData`, field `image`) |
 
-Endpoint:
+### Contoh request
 
-```text
-GET /api/chat/messages?user_id=ID_PENERIMA
+**Registrasi** — `POST /api/users`
+
+```json
+{
+  "name": "Ardhia",
+  "phone": "081234567890",
+  "password": "password123",
+  "profile_picture": "/storage/nama-file.jpg"
+}
 ```
 
-Pengujian dilakukan untuk memastikan pesan yang dikirim dapat disimpan dan riwayat percakapan dapat diambil kembali dari database.
+**Login** — `POST /api/login`
+
+```json
+{ "phone": "081234567890", "password": "password123" }
+```
+
+**Tambah kontak** — `POST /api/contacts`
+
+```json
+{ "phone": "081199887766", "contact_name": "Budi" }
+```
+
+**Ubah kontak** — `PUT /api/contacts`
+
+```json
+{ "contact_id": 1, "contact_name": "Budi Santoso", "phone": "081199887766" }
+```
+
+**Hapus kontak** — `DELETE /api/contacts`
+
+```json
+{ "contact_id": 1 }
+```
+
+**Kirim pesan** — `POST /api/chat/send`
+
+```json
+{ "receiver_id": "ID_PENERIMA", "message": "Halo!", "image": null }
+```
 
 ---
 
-## 📋 Persyaratan dan Dokumentasi Project
+## ✅ Validasi dan HTTP Status Code
 
-Project ini dikembangkan dengan memperhatikan ketentuan praktikum, antara lain:
+| Validasi | Aturan |
+|---|---|
+| Nomor telepon (registrasi) | 10–15 digit angka, boleh diawali `+` |
+| Nomor telepon (kontak) | Angka saja, dan harus terdaftar sebagai pengguna |
+| Nama | Tidak boleh mengandung angka |
+| Password | Minimal 8 karakter |
+| Gambar | Hanya JPG, PNG, GIF (dicek dari isi file) dan maksimal 1 MB |
 
-- Pemisahan folder frontend dan backend.
-- Penggunaan HTML, CSS, dan JavaScript native.
-- Penggunaan PHP Native tanpa framework backend.
-- Penggunaan komunikasi client-server melalui HTTP.
-- Penggunaan JSON sebagai format pertukaran data.
-- Pengelolaan database relasional.
-- Penerapan autentikasi menggunakan JWT.
-- Pengelolaan kode menggunakan Git dan GitHub.
-
-Dokumentasi tambahan yang disiapkan:
-
-- `backup.sql` — cadangan struktur dan data database.
-- Catatan aktivitas dan estimasi durasi pengerjaan.
-- Dokumentasi penggunaan Generative AI, termasuk persentase penggunaan dan contoh prompt yang digunakan.
-- Dokumentasi keputusan arsitektur sesuai kebutuhan praktikum.
+| Status | Arti | Contoh kasus |
+|---|---|---|
+| 200 | OK | Login berhasil, data berhasil diambil |
+| 201 | Created | Registrasi, kontak, atau pesan berhasil dibuat |
+| 400 | Bad Request | Body bukan JSON valid, file bukan gambar |
+| 401 | Unauthorized | Token tidak ada, tidak valid, atau kedaluwarsa; login salah |
+| 404 | Not Found | Pengguna, kontak, atau penerima tidak ditemukan |
+| 409 | Conflict | Nomor telepon atau kontak sudah terdaftar |
+| 413 | Payload Too Large | Gambar lebih dari 1 MB |
+| 422 | Unprocessable Entity | Data gagal validasi |
+| 500 | Internal Server Error | Kesalahan server atau database |
 
 ---
 
-## 🎯 Tujuan Pengembangan
+## 📚 Dokumentasi Tambahan
 
-Project ini bertujuan untuk menerapkan konsep-konsep berikut:
+| Dokumen | Isi |
+|---|---|
+| [`docs/ARCHITECTURE_DECISION.md`](docs/ARCHITECTURE_DECISION.md) | Alur pembuatan proyek, keputusan teknis, alternatif, dan kendala |
+| [`docs/TRANSPARENCY_AI_EVALUATION.md`](docs/TRANSPARENCY_AI_EVALUATION.md) | Persentase penggunaan Generative AI (±60%), contoh prompt, dan evaluasi kode |
+| [`docs/PENGERJAAN_HARIAN.md`](docs/PENGERJAAN_HARIAN.md) | Catatan pengerjaan harian dan estimasi durasi |
+| [`backup.sql`](backup.sql) | Dump database untuk pengujian |
 
-- Pemisahan frontend dan backend.
-- Komunikasi client-server menggunakan HTTP.
-- Pengembangan REST API dengan format JSON.
-- Pengelolaan database relasional.
-- Autentikasi dan otorisasi menggunakan JWT.
-- Pengelolaan data pengguna, kontak, dan pesan.
-- Penerapan praktik pengembangan perangkat lunak menggunakan Git.
+---
+
+## 📋 Kepatuhan terhadap Ketentuan Praktikum
+
+- Frontend dan backend dipisahkan tegas (`frontend/` dan `backend/`).
+- Frontend memakai HTML, CSS, dan JavaScript murni tanpa library atau framework.
+- Backend memakai PHP native tanpa framework (hanya `php-jwt` yang diizinkan).
+- Komunikasi client-server memakai `fetch` dengan JSON atau FormData, dan server mengembalikan JSON.
+- ID pengguna dihasilkan secara acak, bukan auto-increment.
+- Penggunaan Generative AI dideklarasikan lengkap dengan persentase dan contoh prompt.
+- Pengerjaan harian dicatat dengan estimasi durasi.
 
 ---
 
@@ -300,9 +333,9 @@ Project ini bertujuan untuk menerapkan konsep-konsep berikut:
 **Ardhia Rahma Narulita**
 
 - Program Studi: Teknik Informatika
-- Mata Kuliah: Pemrograman Berbasis Platform
+- Mata Kuliah: Praktikum Pemrograman Berbasis Platform
 - Repository: [Project-Praktikum-Chat-PBP](https://github.com/ardhi-a/Project-Praktikum-Chat-PBP)
 
 ---
 
-*Developed as part of the Pemrograman Berbasis Platform course project.*
+*Dikembangkan sebagai bagian dari tugas praktikum Pemrograman Berbasis Platform.*
